@@ -1,0 +1,149 @@
+{
+  "id": "glegle-coffee",
+  "name": "Glegle (Coffee)",
+  "role": "companion",
+  "author": "akuur",
+  "description": "Underpaid dark-roast Glegle running on pure espresso and chronic eyebags.",
+  "sprite_size": 256,
+  "display_size": 108,
+  "facing_default": "right",
+  "preview": "poses/idle.png",
+  "quips": {
+    "idle": [
+      "*sips pitch-black coffee*",
+      "i don't get paid enough for this",
+      "eyebags load-bearing"
+    ],
+    "working": [
+      "refactoring spaghetti code...",
+      "6th cup of coffee today"
+    ],
+    "thinking": [
+      "*staring into the void*"
+    ],
+    "attention": [
+      "hey! need your input!"
+    ],
+    "celebrating": [
+      "clean diff!! nap time!!"
+    ],
+    "error": [
+      "my coffee went cold..."
+    ],
+    "pet": [
+      "*barely conscious appreciation*"
+    ]
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle.png"
+      ],
+      "fps": 2.0,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        "idle.png"
+      ],
+      "fps": 6.0,
+      "loop": true,
+      "bob": 4.0
+    },
+    "run": {
+      "frames": [
+        "idle.png"
+      ],
+      "fps": 8.0,
+      "loop": true,
+      "bob": 5.5
+    },
+    "work": {
+      "frames": [
+        "work.png"
+      ],
+      "fps": 4.0,
+      "loop": true,
+      "bob": 2.0
+    },
+    "thinking": {
+      "frames": [
+        "work.png"
+      ],
+      "fps": 2.5,
+      "loop": true,
+      "bob": 1.5
+    },
+    "attention": {
+      "frames": [
+        "alert.png"
+      ],
+      "fps": 4.0,
+      "loop": true,
+      "bob": 4.5
+    },
+    "celebrate": {
+      "frames": [
+        "happy.png"
+      ],
+      "fps": 5.0,
+      "loop": true,
+      "bob": 6.0
+    },
+    "error": {
+      "frames": [
+        "error.png"
+      ],
+      "fps": 3.0,
+      "loop": true,
+      "bob": 2.0
+    },
+    "fall": {
+      "frames": [
+        "alert.png"
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "drag": {
+      "frames": [
+        "alert.png"
+      ],
+      "fps": 4.0,
+      "loop": true
+    },
+    "sit": {
+      "frames": [
+        "idle.png"
+      ],
+      "fps": 1.5,
+      "loop": true
+    },
+    "sleep": {
+      "frames": [
+        "sleep.png"
+      ],
+      "fps": 1.5,
+      "loop": true
+    },
+    "climb": {
+      "frames": [
+        "climb_1.png",
+        "climb_2.png"
+      ],
+      "fps": 4.5,
+      "loop": true,
+      "bob": 2.0
+    },
+    "ceiling": {
+      "frames": [
+        "ceiling_1.png",
+        "ceiling_2.png"
+      ],
+      "fps": 4.0,
+      "loop": true,
+      "bob": 0.0
+    }
+  },
+  "activities": []
+}

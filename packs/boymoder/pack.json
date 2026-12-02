@@ -1,0 +1,83 @@
+{
+  "id": "boymoder",
+  "name": "Boymoder",
+  "role": "main",
+  "author": "akuur",
+  "description": "Slightly anxious, overly caffeinated desktop companion in an oversized BOY turtleneck.",
+  "sprite_size": 320,
+  "display_size": 148,
+  "facing_default": "right",
+  "preview": "poses/happy.png",
+  "quips": {
+    "idle": [
+      "just chilling in my hoodie...",
+      "waiting for prompts!!",
+      "maybe i should drink more coffee...",
+      "d-don't look at me too closely >///<",
+      "everything compiles on the first try, right? ...right?"
+    ],
+    "working": [
+      "*sipping 4th cup of coffee*",
+      "knees up, laptop warm, coffee full~",
+      "d-don't stare while i'm coding >///<",
+      "too much espresso... my face is warm...",
+      "please don't break master..."
+    ],
+    "thinking": [
+      "hmm... thinking very hard...",
+      "reading the docs carefully...",
+      "planning the cleanest diff..."
+    ],
+    "attention": [
+      "uhh—need your approval!!",
+      "hey!! check your agent prompt!",
+      "waiting on you!!"
+    ],
+    "celebrating": [
+      "we did it!!",
+      "tests passed!! yay!!",
+      "mission accomplished~"
+    ],
+    "error": [
+      "eep!! something errored...",
+      "uh oh, check the logs...",
+      "it wasn't my fault!! maybe!!"
+    ],
+    "pet": [
+      "wah—th-thanks!!",
+      "heh~",
+      "headpats give +10% coding speed!"
+    ]
+  },
+  "animations": {
+    "idle": { "frames": ["idle.png", "idle_1.png", "idle_blush.png", "idle_2.png", "idle_blush.png"], "fps": 1.8, "loop": true },
+    "idle_look": { "frames": ["peek.png", "idle_blush.png"], "fps": 2.0, "loop": false },
+    "blush": { "frames": ["idle_blush.png", "peek.png", "idle_blush.png"], "fps": 2.0, "loop": true },
+    "walk": { "frames": ["walk_1.png", "walk_2.png", "walk_3.png", "walk_2.png"], "fps": 7.0, "loop": true },
+    "run": { "frames": ["run_1.png", "run_2.png", "run_3.png", "run_4.png", "run_5.png", "run_6.png"], "fps": 11.0, "loop": true },
+    "work": { "frames": ["work_sit_1.png", "work_sit_2.png", "work_sit_1.png", "work_sit_blush.png", "work_sit_2.png", "work_sit_sip.png"], "fps": 2.2, "loop": true },
+    "thinking": { "frames": ["read_1.png", "read_2.png"], "fps": 2.5, "loop": true },
+    "attention": { "frames": ["alert.png", "peek.png"], "fps": 3.0, "loop": true },
+    "celebrate": { "frames": ["happy.png", "dance_1.png", "dance_2.png", "happy.png"], "fps": 5.0, "loop": true },
+    "error": { "frames": ["error.png"], "fps": 2.0, "loop": true },
+    "fall": { "frames": ["fall_1.png", "fall_2.png"], "fps": 6.0, "loop": true },
+    "drag": { "frames": ["fall_1.png", "fall_2.png"], "fps": 6.0, "loop": true },
+    "sit": { "frames": ["sit_laptop_1.png", "sit_laptop_1.png", "sit_laptop_blush.png"], "fps": 1.4, "loop": true },
+    "sit_blush": { "frames": ["sit_laptop_blush.png", "work_sit_blush.png"], "fps": 1.8, "loop": true },
+    "sleep": { "frames": ["sleep_1.png", "sleep_2.png"], "fps": 1.5, "loop": true },
+    "climb": { "frames": ["climb_1.png", "climb_2.png"], "fps": 4.2, "loop": true, "bob": 2.0 },
+    "ceiling": { "frames": ["ceiling_1.png", "ceiling_2.png"], "fps": 3.8, "loop": true, "bob": 0.0 },
+    "land_soft": { "frames": ["sit_1.png"], "fps": 4.0, "loop": false },
+    "land_hard": { "frames": ["error.png", "sit_1.png"], "fps": 3.0, "loop": false },
+    "coffee": { "frames": ["coffee.png", "coffee_1.png", "coffee_2.png", "coffee_1.png"], "fps": 2.2, "loop": true },
+    "phone": { "frames": ["phone.png", "phone_1.png", "phone_2.png", "phone_1.png"], "fps": 2.5, "loop": true },
+    "gaming": { "frames": ["gaming.png", "gaming_1.png", "gaming_2.png", "gaming_1.png"], "fps": 4.0, "loop": true },
+    "music": { "frames": ["music.png", "music_1.png", "music_2.png", "music_1.png"], "fps": 3.5, "loop": true },
+    "read": { "frames": ["read.png", "read_1.png", "read_2.png", "read_1.png"], "fps": 2.2, "loop": true },
+    "chat": { "frames": ["chat.png", "chat_1.png", "chat_2.png", "chat_1.png"], "fps": 3.2, "loop": true },
+    "dance": { "frames": ["dance.png", "dance_1.png", "dance_2.png", "dance_1.png"], "fps": 5.0, "loop": true },
+    "stretch": { "frames": ["stretch.png"], "fps": 1.5, "loop": true },
+    "peek": { "frames": ["peek.png"], "fps": 1.5, "loop": true }
+  },
+  "activities": ["coffee", "phone", "gaming", "music", "read", "chat", "dance", "stretch"]
+}

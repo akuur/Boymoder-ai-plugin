@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boymoder-pet"
+version = "0.1.0"
+description = "Boymoder & Glegle AI Desktop Companion for Linux (GTK4 + Wayland Layer Shell)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+boymoder-pet = "boymoder_pet.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["boymoder_pet*"]

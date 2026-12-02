@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Boymoder Pet
+GenericName=AI Desktop Pet
+Comment=Boymoder & Glegle desktop companion reacting to your AI coding agents
+Exec=boymoder-pet run
+Icon=boymoder-pet
+Terminal=false
+Categories=Utility;Development;
+Keywords=pet;assistant;ai;antigravity;opencode;codex;claude;
+StartupNotify=false
+StartupWMClass=dev.akuur.BoymoderPet
+X-GNOME-Autostart-enabled=true
