@@ -28,7 +28,7 @@ class Settings:
     bubbles: bool = True
     quips: bool = True
     particles: bool = True
-    sounds: bool = False
+    sound_volume: float = 0.5
     nap_seconds: int = 240
     monitor: str = ""
     eco_mode: bool = False
@@ -65,7 +65,6 @@ class Settings:
             "bubbles",
             "quips",
             "particles",
-            "sounds",
             "eco_mode",
             "watch_antigravity",
             "watch_codex",
@@ -75,6 +74,8 @@ class Settings:
         ):
             if isinstance(raw.get(key), bool):
                 setattr(base, key, raw[key])
+        if isinstance(raw.get("sound_volume"), (int, float)):
+            base.sound_volume = round(max(0.0, min(1.0, float(raw["sound_volume"]))), 2)
         if isinstance(raw.get("ui_opacity"), (int, float)):
             base.ui_opacity = round(max(0.45, min(1.0, float(raw["ui_opacity"]))), 2)
         if isinstance(raw.get("nap_seconds"), (int, float)):

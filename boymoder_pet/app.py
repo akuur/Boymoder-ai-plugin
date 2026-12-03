@@ -297,7 +297,7 @@ class BoymoderApp(Gtk.Application):
         if not self._drag_moved:
             actor.on_petted(self.settings)
             self.stats.inc("headpats")
-            play_sfx("pet", enabled=self.settings.sounds)
+            play_sfx("pet", volume=self.settings.sound_volume)
             if actor.is_primary and actor.agent_state == "attention" and actor.agent_app:
                 focus_agent_window(actor.agent_app, actor.agent_pid)
             return
@@ -461,7 +461,7 @@ class BoymoderApp(Gtk.Application):
             if stat_inc:
                 self.stats.inc(stat_inc)
             if sound:
-                play_sfx(sound, enabled=self.settings.sounds)
+                play_sfx(sound, volume=self.settings.sound_volume)
         return True
 
     # --- Settings Window & IPC ---

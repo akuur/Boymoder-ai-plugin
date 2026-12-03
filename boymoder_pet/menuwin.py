@@ -278,7 +278,11 @@ class FloatingContextMenu(Gtk.Window):
 
         # Subpage: Character
         p_chars = self._make_subpage("chars", "Character")
-        for pid in sorted(packs.keys()):
+        ordered_pids = sorted(
+            packs.keys(),
+            key=lambda pid: (0 if pid == "boymoder" else (1 if packs[pid].role == "main" else 2), pid),
+        )
+        for pid in ordered_pids:
             mark = "● " if pid == settings.character else "   "
             p_chars.append(
                 self._menu_btn(f"{mark}{packs[pid].name}", lambda p=pid: self._run_and_close(on_select_character, p))

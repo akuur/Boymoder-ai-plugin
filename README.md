@@ -9,7 +9,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-ff6b8b.svg)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-8b7cff.svg)
 ![GTK 4 · Wayland](https://img.shields.io/badge/GTK%204-Wayland%20Layer%20Shell-38bdf8.svg)
-![Release v0.1.0](https://img.shields.io/badge/Release-v0.1.0-4ade80.svg)
+![Release v0.2.0](https://img.shields.io/badge/Release-v0.2.0-4ade80.svg)
 
 <br/>
 
@@ -34,10 +34,11 @@
   - Signature Boymoder activities: sitting with knees up coding on her laptop while sipping coffee, scrolling her phone, gaming, listening to music, reading, chatting, dancing, stretching, and taking cozy naps.
 - **Meet the Cast + Party Mode**:
   - **Boymoder** — Main companion with `64` poses and **2,000** unique expression-matched quips (`100` per action).
+  - **Astolfo** — Optional main companion with `54` custom poses and **2,000** custom quips selectable in Options or the quick menu.
   - **4 Underpaid Caffeinated Glegles** — **Matcha Boba**, **Coffee**, **Frog Mug**, and **Energy Drink**, each with dedicated climbing/ceiling animations and **800+** quips (`<= 32` chars).
   - Enable **Party Mode** to keep Glegles wandering around your screen, or let them auto-spawn whenever an agent starts nested subagents.
 - **Frosted-Glass Options Window & Quick Menu**:
-  - Sidebar UI with animated sprite previews, live frosted translucency slider (`45%`–`100%`), smooth 60 FPS mouse-wheel scrolling, live-updating stats, and a non-intrusive automatic update checker.
+  - Sidebar UI with animated sprite previews, live frosted translucency slider (`45%`–`100%`), `0%`–`100%` sound volume slider (`50%` default), smooth 60 FPS mouse-wheel scrolling, live-updating stats, and a non-intrusive automatic update checker.
 
 ---
 

@@ -28,22 +28,26 @@ def _player_cmd() -> str | None:
     return None
 
 
-def _ensure_wav(name: str, out_dir: Path | None = None) -> Path | None:
+def _ensure_wav(name: str, volume: float = 0.5, out_dir: Path | None = None) -> Path | None:
+    vol_pct = max(0, min(100, int(round(volume * 100))))
+    if vol_pct <= 0:
+        return None
     seq = NOTES.get(name)
     if not seq:
         return None
     target_dir = ensure_dir(out_dir or sfx_cache_dir())
-    wav_path = target_dir / f"{name}.wav"
+    wav_path = target_dir / f"{name}_v{vol_pct}.wav"
     if wav_path.exists():
         return wav_path
 
+    amp = 0.36 * (vol_pct / 100.0)
     frames = bytearray()
     for freq, dur in seq:
         n_samples = int(SAMPLE_RATE * dur)
         for i in range(n_samples):
             t = i / SAMPLE_RATE
             env = min(1.0, i / (SAMPLE_RATE * 0.012)) * math.exp(-5.0 * t / max(0.05, dur))
-            val = 0.22 * env * (math.sin(2.0 * math.pi * freq * t) + 0.25 * math.sin(4.0 * math.pi * freq * t))
+            val = amp * env * (math.sin(2.0 * math.pi * freq * t) + 0.25 * math.sin(4.0 * math.pi * freq * t))
             frames.extend(struct.pack("<h", max(-32767, min(32767, int(val * 32767)))))
 
     with wave.open(str(wav_path), "wb") as wf:
@@ -54,14 +58,14 @@ def _ensure_wav(name: str, out_dir: Path | None = None) -> Path | None:
     return wav_path
 
 
-def play_sfx(name: str, enabled: bool = True) -> None:
-    if not enabled:
+def play_sfx(name: str, volume: float = 0.5) -> None:
+    if volume <= 0.0:
         return
     player = _player_cmd()
     if not player:
         return
     try:
-        wav = _ensure_wav(name)
+        wav = _ensure_wav(name, volume=volume)
         if wav is None:
             return
         subprocess.Popen(

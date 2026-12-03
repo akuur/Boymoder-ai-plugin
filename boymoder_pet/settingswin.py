@@ -240,6 +240,7 @@ window.boymoder-settings stack {{
 .row-sep {{ background-color: rgba(255, 255, 255, 0.06); min-height: 1px; margin: 0px 16px; }}
 .row-title {{ font-size: 13px; font-weight: 700; color: #f3f4f8; }}
 .row-sub {{ font-size: 11px; color: #8f97ab; }}
+.row-pct {{ font-size: 13px; font-weight: 800; color: #ffb1c1; min-width: 38px; }}
 .row-glyph {{
     min-width: 32px;
     min-height: 32px;
@@ -568,6 +569,7 @@ class SettingsWindow(Gtk.Window):
 
         self._closed = False
         self._opacity_save_timer_id: int | None = None
+        self._sound_save_timer_id: int | None = None
         self._stats_timer_id: int | None = None
         self._anim_timer_id: int | None = None
         self._copy_reset_timer_id: int | None = None
@@ -999,8 +1001,8 @@ class SettingsWindow(Gtk.Window):
 
     def _on_window_closing(self, _win) -> bool:
         self._closed = True
-        pending_opacity = self._opacity_save_timer_id is not None
-        for attr in ("_opacity_save_timer_id", "_stats_timer_id", "_anim_timer_id", "_copy_reset_timer_id"):
+        pending_save = (self._opacity_save_timer_id is not None) or (self._sound_save_timer_id is not None)
+        for attr in ("_opacity_save_timer_id", "_sound_save_timer_id", "_stats_timer_id", "_anim_timer_id", "_copy_reset_timer_id"):
             tid = getattr(self, attr)
             if tid is not None:
                 GLib.source_remove(tid)
@@ -1008,7 +1010,7 @@ class SettingsWindow(Gtk.Window):
         for tid in list(self._scroll_timers):
             GLib.source_remove(tid)
         self._scroll_timers.clear()
-        if pending_opacity:
+        if pending_save:
             self._emit_save()
         return False
 
@@ -1138,7 +1140,11 @@ class SettingsWindow(Gtk.Window):
         flow.set_column_spacing(10)
         flow.set_row_spacing(10)
 
-        for pack_id in sorted(self.packs.keys()):
+        ordered_ids = sorted(
+            self.packs.keys(),
+            key=lambda pid: (0 if pid == "boymoder" else (1 if self.packs[pid].role == "main" else 2), pid),
+        )
+        for pack_id in ordered_ids:
             pack = self.packs[pack_id]
             active = pack.id == self.settings.character
             tile = Gtk.Button()
@@ -1365,7 +1371,7 @@ class SettingsWindow(Gtk.Window):
                     self._switch_row("bubbles", "Speech bubbles", "Task status and quips above your pets.", "❝"),
                     self._switch_row("quips", "Ambient quips", "Expression-matched lines while relaxing or working.", "♪"),
                     self._switch_row("particles", "Particles & FX", "Hearts, sparkles, coffee steam, and sleepy zZz.", "✧"),
-                    self._switch_row("sounds", "Sound effects", "Soft chimes on celebrations and alerts.", "♫"),
+                    self._sound_volume_row(),
                     self._switch_row("eco_mode", "Eco framerate", "Walk at 30 Hz instead of 60 Hz to save power.", "◐"),
                 ],
             )
@@ -1381,6 +1387,36 @@ class SettingsWindow(Gtk.Window):
                 ],
             )
         )
+
+    def _sound_volume_row(self) -> Gtk.Box:
+        trail = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        slider = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.0, 1.0, 0.05)
+        slider.set_size_request(156, -1)
+        slider.set_draw_value(False)
+        slider.set_value(self.settings.sound_volume)
+        slider.set_valign(Gtk.Align.CENTER)
+        pct = int(round(self.settings.sound_volume * 100))
+        self._sound_vol_badge = _label("Off" if pct <= 0 else f"{pct}%", "row-pct", xalign=1.0)
+        self._sound_vol_badge.set_valign(Gtk.Align.CENTER)
+        slider.connect("value-changed", self._on_sound_volume_changed)
+        trail.append(slider)
+        trail.append(self._sound_vol_badge)
+        return self._row("Sound effects", "Volume for celebrations, headpats, and alerts.", trail, "♫")
+
+    def _on_sound_volume_changed(self, scale: Gtk.Scale) -> None:
+        val = round(max(0.0, min(1.0, scale.get_value())), 2)
+        self.settings.sound_volume = val
+        pct = int(round(val * 100))
+        self._sound_vol_badge.set_text("Off" if pct <= 0 else f"{pct}%")
+        if self._sound_save_timer_id is not None:
+            GLib.source_remove(self._sound_save_timer_id)
+        self._sound_save_timer_id = GLib.timeout_add(180, self._flush_sound_save)
+
+    def _flush_sound_save(self) -> bool:
+        self._sound_save_timer_id = None
+        if not self._closed:
+            self._emit_save()
+        return False
 
     def _pick_scale(self, scale: object) -> None:
         self.settings.scale = float(scale)  # type: ignore[arg-type]

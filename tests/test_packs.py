@@ -9,7 +9,7 @@ from boymoder_pet.settings import Settings
 class TestPacks(unittest.TestCase):
     def test_bundled_packs_load_and_resolve(self):
         packs = discover_packs()
-        for expected in ("boymoder", "glegle-boba", "glegle-monster", "glegle-frog", "glegle-coffee"):
+        for expected in ("boymoder", "astolfo", "glegle-boba", "glegle-monster", "glegle-frog", "glegle-coffee"):
             self.assertIn(expected, packs)
 
         bm = packs["boymoder"]
@@ -47,6 +47,33 @@ class TestPacks(unittest.TestCase):
 
         actor = PetActor("main", bm, [MonitorRect(0, 0, 1280, 720)], Settings())
         seen = {actor._pick_quip("working") for _ in range(100)}
+        self.assertEqual(len(seen), 100)
+
+    def test_astolfo_pack_and_quips_loaded(self):
+        packs = discover_packs()
+        ast = packs["astolfo"]
+        self.assertEqual(ast.sprite_size, 320)
+        self.assertEqual(ast.role, "main")
+        for act in ("coffee", "phone", "gaming", "music", "read", "chat", "dance", "stretch"):
+            self.assertIn(act, ast.activities)
+        for anim_name in ("idle", "walk", "run", "work", "thinking", "attention", "celebrate", "error", "fall", "climb", "ceiling", "sit"):
+            frame, _ = ast.frame_for(anim_name, 0.2)
+            self.assertIsNotNone(frame, f"astolfo missing {anim_name}")
+            self.assertTrue((ast.poses_dir / frame).exists(), f"missing file {frame}")
+
+        expected_cats = (
+            "idle", "working", "thinking", "attention", "celebrating", "error",
+            "pet", "blush", "sit", "sleep", "drag", "land_hard", "climb", "ceiling",
+            "coffee", "phone", "gaming", "music", "read", "chat", "dance", "stretch",
+        )
+        for cat in expected_cats:
+            self.assertIn(cat, ast.quips, f"astolfo missing quips.{cat}")
+            lines = ast.quips[cat]
+            self.assertGreaterEqual(len(set(lines)), 100, f"astolfo.{cat} < 100 unique lines")
+            self.assertTrue(all(len(line) <= 38 for line in lines), f"astolfo.{cat} line too long")
+
+        actor = PetActor("main", ast, [MonitorRect(0, 0, 1280, 720)], Settings(character="astolfo"))
+        seen = {actor._pick_quip("idle") for _ in range(100)}
         self.assertEqual(len(seen), 100)
 
     def test_glegle_quips_loaded_and_concise(self):
