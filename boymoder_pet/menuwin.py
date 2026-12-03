@@ -79,6 +79,45 @@ def apply_menu_css(opacity: float = 0.86) -> None:
     _MENU_CSS_PROVIDER.load_from_data(build_menu_css(opacity))
 
 
+class _MenuBackdropWindow(Gtk.Window):
+    """Full-monitor transparent click catcher for secondary monitors while the menu is open."""
+
+    def __init__(
+        self,
+        monitor: Gdk.Monitor,
+        on_dismiss: Callable[[], None],
+        application: Gtk.Application | None = None,
+    ) -> None:
+        super().__init__(application=application)
+        self.add_css_class("boymoder-menu-backdrop")
+        self.set_decorated(False)
+        if layer_shell_supported() and LayerShell is not None:
+            LayerShell.init_for_window(self)
+            LayerShell.set_namespace(self, "boymoder-pet-menu-backdrop")
+            LayerShell.set_layer(self, LayerShell.Layer.OVERLAY)
+            LayerShell.set_monitor(self, monitor)
+            LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.NONE)
+            LayerShell.set_exclusive_zone(self, -1)
+            for edge in (
+                LayerShell.Edge.LEFT,
+                LayerShell.Edge.RIGHT,
+                LayerShell.Edge.TOP,
+                LayerShell.Edge.BOTTOM,
+            ):
+                LayerShell.set_anchor(self, edge, True)
+
+        catcher = Gtk.Box()
+        catcher.set_hexpand(True)
+        catcher.set_vexpand(True)
+        self.set_child(catcher)
+
+        click = Gtk.GestureClick.new()
+        click.set_button(0)
+        click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        click.connect("pressed", lambda *_args: on_dismiss())
+        self.add_controller(click)
+
+
 class FloatingContextMenu(Gtk.Window):
     """Full-monitor transparent click-outside backdrop hosting a positioned menu card."""
 
@@ -102,6 +141,7 @@ class FloatingContextMenu(Gtk.Window):
         on_open_settings: Callable[[], None] = lambda: None,
         on_quit: Callable[[], None] = lambda: None,
         on_closed: Callable[[], None] = lambda: None,
+        extra_monitors: list[Gdk.Monitor] | None = None,
         application: Gtk.Application | None = None,
     ) -> None:
         super().__init__(application=application)
@@ -112,6 +152,7 @@ class FloatingContextMenu(Gtk.Window):
         self._closed = False
         self._was_active = False
         self._on_test_state = on_test_state
+        self._extra_backdrops: list[Gtk.Window] = []
 
         mon_rect = monitor_to_rect(monitor)
         if layer_shell_supported() and LayerShell is not None:
@@ -128,8 +169,20 @@ class FloatingContextMenu(Gtk.Window):
                 LayerShell.Edge.BOTTOM,
             ):
                 LayerShell.set_anchor(self, edge, True)
+            if extra_monitors:
+                for extra_mon in extra_monitors:
+                    if extra_mon is not monitor:
+                        self._extra_backdrops.append(
+                            _MenuBackdropWindow(
+                                extra_mon,
+                                on_dismiss=self.close_menu,
+                                application=application,
+                            )
+                        )
         else:
             self.set_default_size(mon_rect.width, mon_rect.height)
+
+        self.connect("destroy", self._cleanup_extra_backdrops)
 
         fixed = Gtk.Fixed()
         fixed.set_hexpand(True)
@@ -181,27 +234,54 @@ class FloatingContextMenu(Gtk.Window):
             py = max(12, int(local_y))
         fixed.put(self._card, px, py)
 
-    def _close_menu(self) -> None:
+    def present(self) -> None:
+        for backdrop in self._extra_backdrops:
+            backdrop.present()
+        super().present()
+
+    def _cleanup_extra_backdrops(self, *_args) -> None:
+        for backdrop in self._extra_backdrops:
+            backdrop.destroy()
+        self._extra_backdrops.clear()
+
+    def close_menu(self) -> None:
         if self._closed:
             return
         self._closed = True
+        self._cleanup_extra_backdrops()
         self.destroy()
         self._on_closed_cb()
+
+    def _close_menu(self) -> None:
+        self.close_menu()
 
     def _on_active_changed(self, _win, _pspec) -> None:
         if self.is_active():
             self._was_active = True
         elif self._was_active:
-            self._close_menu()
+            self.close_menu()
 
-    def _on_backdrop_pressed(self, _g, _n: int, x: float, y: float) -> None:
-        ok, cx, cy = self._card.translate_coordinates(self, 0, 0)
+    def _is_point_inside_card(self, x: float, y: float) -> bool:
+        picked = self.pick(x, y, Gtk.PickFlags.DEFAULT)
+        if picked is not None and (picked is self._card or picked.is_ancestor(self._card)):
+            return True
+        coords = self._card.translate_coordinates(self, 0, 0)
+        if coords is None:
+            return False
+        if len(coords) == 3:
+            ok, cx, cy = coords
+            if not ok:
+                return False
+        else:
+            cx, cy = coords
         w = self._card.get_width()
         h = self._card.get_height()
-        if ok and w > 0 and h > 0:
-            if cx <= x <= cx + w and cy <= y <= cy + h:
-                return
-        self._close_menu()
+        return w > 0 and h > 0 and cx <= x <= cx + w and cy <= y <= cy + h
+
+    def _on_backdrop_pressed(self, _g, _n: int, x: float, y: float) -> None:
+        if self._is_point_inside_card(x, y):
+            return
+        self.close_menu()
 
     def _on_key_pressed(self, _ctrl, keyval: int, _keycode: int, _state) -> bool:
         if keyval == Gdk.KEY_Escape:

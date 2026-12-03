@@ -134,7 +134,7 @@ class BoymoderApp(Gtk.Application):
 
     def _build_overlays(self) -> None:
         if self._active_menu is not None:
-            self._active_menu.destroy()
+            self._active_menu.close_menu()
             self._active_menu = None
         for ov in self._overlays:
             ov.destroy()
@@ -246,8 +246,9 @@ class BoymoderApp(Gtk.Application):
 
     def _on_drag_begin(self, _g, x: float, y: float, overlay: MonitorOverlay) -> None:
         if self._active_menu is not None:
-            self._active_menu._close_menu()
+            self._active_menu.close_menu()
             self._active_menu = None
+            return
         actor = self._find_actor_at(overlay, x, y)
         if actor is None:
             return
@@ -319,7 +320,7 @@ class BoymoderApp(Gtk.Application):
         if actor is None:
             return
         if self._active_menu is not None:
-            self._active_menu.destroy()
+            self._active_menu.close_menu()
             self._active_menu = None
 
         main_actor = self._actors.get("main")
@@ -344,6 +345,7 @@ class BoymoderApp(Gtk.Application):
             on_open_settings=self.open_settings_window,
             on_quit=self.quit_app,
             on_closed=on_closed,
+            extra_monitors=[ov.monitor for ov in self._overlays if ov.monitor is not overlay.monitor],
             application=self,
         )
         self._active_menu = menu
@@ -576,7 +578,7 @@ class BoymoderApp(Gtk.Application):
                 pass
             self._ipc_sock = None
         if self._active_menu is not None:
-            self._active_menu.destroy()
+            self._active_menu.close_menu()
             self._active_menu = None
         for ov in self._overlays:
             ov.destroy()

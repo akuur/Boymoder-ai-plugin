@@ -9,7 +9,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-ff6b8b.svg)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-8b7cff.svg)
 ![GTK 4 · Wayland](https://img.shields.io/badge/GTK%204-Wayland%20Layer%20Shell-38bdf8.svg)
-![Release v0.2.0](https://img.shields.io/badge/Release-v0.2.0-4ade80.svg)
+![Release v0.2.1](https://img.shields.io/badge/Release-v0.2.1-4ade80.svg)
 
 <br/>
 
